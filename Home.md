@@ -20,7 +20,43 @@ In the Async version the count can reset on the falling edge of the clock wherea
 # Task 2 Vbuddy
 Was on COM2 so put S2 in file. It works and counts when the flag is enabled and stops when the flag is disabled.
 If the enable is always set to true it just counts up regardless of the flag.
+We uploaded the code to our Vbuddy and see that the display works as expected and is counting up. To stop the counting at a certain number, we can click down on the rotary encode switch to toggle the vbdFlag between "0" and "1". Since enable is set to vbdFlag, when we click the switch, we are essentially toggling enable, allowing us to count up or stop at a specific number. Alternatively, we can set the flag equal to 1, to constantly go up or set it to 0 to not allow the numbers to count up.
 
+tempImageFhlwXq
+
+
+If we replace the following:
+
+  vbdHex(4,(int(top->count)>>16)& 0xF);
+        vbdHex(3,(int(top->count)>>8)& 0xF);
+        vbdHex(2,(int(top->count)>>4)&0xF);
+        vbdHex(1, int(top->count) & 0xF);
+        vbdCycle(i+1);
+With the following:
+
+    vbdPlot(int(top->count), 0, 255);
+This changes the display on our Vbuddy, to a graph. We see a straight line graph on the display, to indicate that the counter is counting up (climbing), we then toggle the rotary switch and see a flat horizontal line, indicating a steady number, no longer counting up.
+
+tempImageIxUnKo
+
+
+Task 2 Challenges
+Modify your counter and testbench files so that the en signal controls the direction of counting: ‘1’ for up and ‘0’ for down, via the vbdFlag() function.
+To do this, we had to change the counter.sv file to subtract "1" when the enable flag was "0" rather than pausing the count. To do this, we implemented the following code:
+
+always_ff @ (posedge clk, posedge rst)
+    if (rst) count <= {WIDTH{1'b0}};
+    else if(en == 1)      count <= count + {{WIDTH-1{1'b0}}, en};
+    else if(en == 0 )    count <= count - {{WIDTH-1{1'b0}}, 1};
+First line defines the flip flop as usual, *** NOTE: it's still asynchronous***
+
+Second line states that if width reset is true, we keep the width (number of bits) the same
+
+The Third line, says that if the enable is true, the count becomes count added to a 7-bit binary number concatenated with the enable flag on the end which would have a value of 1
+
+The last line then says that if enable is equal to "0" count becomes count minus a 7-bit binary number concatenated with the -1
+
+This resulted in a counter that counts up then if we hit the rotary switch, counts back down. The counter can be toggled to count either up or down by pressing the rotary switch.
 
 
 
